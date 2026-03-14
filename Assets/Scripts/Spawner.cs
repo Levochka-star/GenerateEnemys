@@ -24,7 +24,7 @@ namespace Assets.Scripts
                 actionOnDestroy: (obj) => Destroy(obj.gameObject),
                 collectionCheck: false,
                 defaultCapacity: 20,
-                maxSize: 30
+                maxSize: 50
                 );
         }
 
@@ -37,6 +37,9 @@ namespace Assets.Scripts
         private void ReturnToPool(T obj)
         {
             obj.ReadyToDestroy -= ReturnToPool;
+
+            obj.transform.rotation = Quaternion.identity;
+
             _poll.Release(obj);
         }
 

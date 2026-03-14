@@ -1,12 +1,22 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using static UnityEngine.GraphicsBuffer;
 
 namespace Assets.Scripts
 {
     public class SpawnEnemy : Spawner<Enemy>
-{
+    {
+        [SerializeField] private Transform _target;
+        [SerializeField] private float _timeSpawn = 2f;
+
         private Coroutine _coroutine;
+
+        private void Start()
+        {
+            Work();
+        }
 
         public void Stop()
         {
@@ -14,25 +24,9 @@ namespace Assets.Scripts
                 StopCoroutine(_coroutine);
         }
 
-        private IEnumerator WaitDelayDestroy(float delay)
-        {
-            yield return new WaitForSeconds(delay);
-
-            Enemy enemy = Spawn();
-
-            enemy.transform.position = GenerateRandomVector3();
-            Work();
-        }
-
-        private void Start()
-        {
-            Work();
-        }
-
         private void Work()
         {
-            _coroutine = StartCoroutine(WaitDelayDestroy(0.2f));
-
+            _coroutine = StartCoroutine(WaitDelayDestroy(_timeSpawn));
         }
 
         public Vector3 GenerateRandomVector3()
@@ -49,6 +43,18 @@ namespace Assets.Scripts
             localScale.z * 0.5f, transform.position.z + transform.localScale.z * 0.5f));
 
             return nextTransform;
+        }
+
+        private IEnumerator WaitDelayDestroy(float delay)
+        {
+            yield return new WaitForSeconds(delay);
+
+            Enemy enemy = Spawn();
+
+            enemy.SetTarget(_target);
+            enemy.transform.position = GenerateRandomVector3();
+
+            Work();
         }
     }
 }
